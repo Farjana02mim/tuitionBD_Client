@@ -22,7 +22,6 @@ export const AppliedTutors = () => {
 
   const [selectedTuitionId, setSelectedTuitionId] = useState(tuitionIdParam);
 
-  // ১. ড্রপডাউন ফিল্টারের জন্য স্টুডেন্টের সকল টিউশন পোস্ট
   const { data: myTuitions } = useQuery({
     queryKey: ['myTuitionsFilterList'],
     queryFn: async () => {
@@ -31,7 +30,6 @@ export const AppliedTutors = () => {
     },
   });
 
-  // ২. আবেদনকারী টিউটরদের তালিকা ফেচ করা
   const { data: applicationsData, isLoading } = useQuery({
     queryKey: ['studentAppliedTutors', selectedTuitionId],
     queryFn: async () => {
@@ -49,7 +47,6 @@ export const AppliedTutors = () => {
     },
   });
 
-  // ৩. আবেদন রিজেক্ট মিউটেশন
   const rejectMutation = useMutation({
     mutationFn: async ({ applicationId, rejectionReason }) => {
       return await axiosSecure.patch(`/applications/${applicationId}/reject`, { rejectionReason });
@@ -91,7 +88,6 @@ export const AppliedTutors = () => {
     });
   };
 
-  // ৪. Stripe Checkout এর মাধ্যমে Accept & Pay
   const handleAccept = async (appId, tutorName) => {
     try {
       Swal.fire({

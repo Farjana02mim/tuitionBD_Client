@@ -1,54 +1,55 @@
-import { createBrowserRouter } from 'react-router-dom';
-import { MainLayout } from '../layouts/MainLayout';
-import { DashboardLayout } from '../layouts/DashboardLayout';
+import { createBrowserRouter } from "react-router-dom";
+import { MainLayout } from "../layouts/MainLayout";
+import { DashboardLayout } from "../layouts/DashboardLayout";
 
 // Public Pages
-import { Home } from '../pages/Home';
-import Tuitions from '../pages/Tuitions';
-import { TuitionDetails } from '../pages/TuitionDetails';
-import { Tutors } from '../pages/Tutors';
-import { TutorProfile } from '../pages/TutorProfile';
-import { About } from '../pages/About';
-import { Contact } from '../pages/Contact';
-import { Login } from '../pages/Login';
-import { Register } from '../pages/Register';
-import { ErrorPage } from '../pages/ErrorPage';
-import { NotFound } from '../pages/NotFound';
+import { Home } from "../pages/Home";
+import Tuitions from "../pages/Tuitions";
+import { TuitionDetails } from "../pages/TuitionDetails";
+import { Tutors } from "../pages/Tutors";
+import { TutorProfile } from "../pages/TutorProfile";
+import { About } from "../pages/About";
+import { Contact } from "../pages/Contact";
+import { Login } from "../pages/Login";
+import { Register } from "../pages/Register";
+import { ErrorPage } from "../pages/ErrorPage";
+import { NotFound } from "../pages/NotFound";
 
 // Dashboard Common Pages
-import { Overview } from '../pages/Dashboard/Overview';
-import { ProfileSettings } from '../pages/Dashboard/Student/ProfileSettings';
+import { Overview } from "../pages/Dashboard/Overview";
+import { ProfileSettings } from "../pages/Dashboard/Student/ProfileSettings";
 
 // Student Pages
-import { StudentDashboard } from '../pages/Dashboard/Student/StudentDashboard';
-import { PostTuition } from '../pages/Dashboard/Student/PostTuition';
-import { MyTuitions } from '../pages/Dashboard/Student/MyTuitions';
-import { AppliedTutors } from '../pages/Dashboard/Student/AppliedTutors';
-import { Payments } from '../pages/Dashboard/Student/Payments';
-import { PaymentSuccess } from '../pages/Dashboard/Student/PaymentSuccess';
+import { StudentDashboard } from "../pages/Dashboard/Student/StudentDashboard";
+import { PostTuition } from "../pages/Dashboard/Student/PostTuition";
+import { MyTuitions } from "../pages/Dashboard/Student/MyTuitions";
+import { AppliedTutors } from "../pages/Dashboard/Student/AppliedTutors";
+import { Payments } from "../pages/Dashboard/Student/Payments";
+import { PaymentSuccess } from "../pages/Dashboard/Student/PaymentSuccess";
 
 // Tutor Pages
-import { TutorDashboard } from '../pages/Dashboard/Tutor/TutorDashboard';
-import { MyApplications } from '../pages/Dashboard/Tutor/MyApplications';
-import { OngoingTuitions } from '../pages/Dashboard/Tutor/OngoingTuitions';
-import { RevenueHistory } from '../pages/Dashboard/Tutor/RevenueHistory';
+import { TutorDashboard } from "../pages/Dashboard/Tutor/TutorDashboard";
+import { MyApplications } from "../pages/Dashboard/Tutor/MyApplications";
+import { OngoingTuitions } from "../pages/Dashboard/Tutor/OngoingTuitions";
+import { RevenueHistory } from "../pages/Dashboard/Tutor/RevenueHistory";
 
 // Admin Pages
-import { AdminDashboard } from '../pages/Dashboard/Admin/AdminDashboard';
-import { ManageUsers } from '../pages/Dashboard/Admin/ManageUsers';
-import { ManageTuitions } from '../pages/Dashboard/Admin/ManageTuitions';
-import { ReportsAnalytics } from '../pages/Dashboard/Admin/ReportsAnalytics';
-import { PlatformPayments } from '../pages/Dashboard/Admin/PlatformPayments';
+import { AdminDashboard } from "../pages/Dashboard/Admin/AdminDashboard";
+import { ManageUsers } from "../pages/Dashboard/Admin/ManageUsers";
+import { ManageTuitions } from "../pages/Dashboard/Admin/ManageTuitions";
+import { ReportsAnalytics } from "../pages/Dashboard/Admin/ReportsAnalytics";
+import { PlatformPayments } from "../pages/Dashboard/Admin/PlatformPayments";
 
 // Route Guards
-import { PrivateRoute } from './PrivateRoute';
-import { AdminRoute } from './AdminRoute';
-import { TutorRoute } from './TutorRoute';
-import { StudentRoute } from './StudentRoute';
+import { PrivateRoute } from "./PrivateRoute";
+import { AdminRoute } from "./AdminRoute";
+import { TutorRoute } from "./TutorRoute";
+import { StudentRoute } from "./StudentRoute";
+import { TuitionApplications } from "../pages/Dashboard/Student/TuitionApplications";
 
 export const router = createBrowserRouter([
   {
-    path: '/',
+    path: "/",
     element: <MainLayout />,
     errorElement: <ErrorPage />,
     children: [
@@ -57,45 +58,45 @@ export const router = createBrowserRouter([
         element: <Home />,
       },
       {
-        path: 'tuitions',
+        path: "tuitions",
         element: <Tuitions />,
       },
       {
-        path: 'tuitions/:id',
+        path: "tuitions/:id",
         element: <TuitionDetails />,
       },
       {
-        path: 'tutors',
+        path: "tutors",
         element: <Tutors />,
       },
       {
-        path: 'tutors/:id',
+        path: "tutors/:id",
         element: <TutorProfile />,
       },
       {
-        path: 'about',
+        path: "about",
         element: <About />,
       },
       {
-        path: 'contact',
+        path: "contact",
         element: <Contact />,
       },
       {
-        path: 'login',
+        path: "login",
         element: <Login />,
       },
       {
-        path: 'register',
+        path: "register",
         element: <Register />,
       },
       {
-        path: '*',
+        path: "*",
         element: <NotFound />,
       },
     ],
   },
   {
-    path: '/dashboard',
+    path: "/dashboard",
     element: (
       <PrivateRoute>
         <DashboardLayout />
@@ -108,17 +109,17 @@ export const router = createBrowserRouter([
         element: <Overview />,
       },
       {
-        path: 'profile',
+        path: "profile",
         element: <ProfileSettings />,
       },
       {
-        path: 'payment-success',
+        path: "payment-success",
         element: <PaymentSuccess />,
       },
 
       // Student Routes
       {
-        path: 'student',
+        path: "student",
         element: (
           <StudentRoute>
             <StudentDashboard />
@@ -126,7 +127,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'student/post-tuition',
+        path: "student/post-tuition",
         element: (
           <StudentRoute>
             <PostTuition />
@@ -134,7 +135,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'student/my-tuitions',
+        path: "student/my-tuitions",
         element: (
           <StudentRoute>
             <MyTuitions />
@@ -142,7 +143,11 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'student/applied-tutors',
+        path: "student/tuitions/:id/applications",
+        element: <TuitionApplications />,
+      },
+      {
+        path: "student/applied-tutors",
         element: (
           <StudentRoute>
             <AppliedTutors />
@@ -150,7 +155,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'student/payments',
+        path: "student/payments",
         element: (
           <StudentRoute>
             <Payments />
@@ -158,7 +163,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'student/profile',
+        path: "student/profile",
         element: (
           <StudentRoute>
             <ProfileSettings />
@@ -168,7 +173,7 @@ export const router = createBrowserRouter([
 
       // Tutor Routes
       {
-        path: 'tutor',
+        path: "tutor",
         element: (
           <TutorRoute>
             <TutorDashboard />
@@ -176,7 +181,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'tutor/my-applications',
+        path: "tutor/my-applications",
         element: (
           <TutorRoute>
             <MyApplications />
@@ -184,7 +189,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'tutor/ongoing',
+        path: "tutor/ongoing",
         element: (
           <TutorRoute>
             <OngoingTuitions />
@@ -192,7 +197,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'tutor/revenue-history',
+        path: "tutor/revenue-history",
         element: (
           <TutorRoute>
             <RevenueHistory />
@@ -200,7 +205,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'tutor/earnings',
+        path: "tutor/earnings",
         element: (
           <TutorRoute>
             <RevenueHistory />
@@ -210,7 +215,7 @@ export const router = createBrowserRouter([
 
       // Admin Routes
       {
-        path: 'admin',
+        path: "admin",
         element: (
           <AdminRoute>
             <AdminDashboard />
@@ -218,7 +223,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'admin/stats',
+        path: "admin/stats",
         element: (
           <AdminRoute>
             <AdminDashboard />
@@ -226,7 +231,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'admin/users',
+        path: "admin/users",
         element: (
           <AdminRoute>
             <ManageUsers />
@@ -234,7 +239,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'admin/tuitions',
+        path: "admin/tuitions",
         element: (
           <AdminRoute>
             <ManageTuitions />
@@ -242,7 +247,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'admin/reports',
+        path: "admin/reports",
         element: (
           <AdminRoute>
             <ReportsAnalytics />
@@ -250,7 +255,7 @@ export const router = createBrowserRouter([
         ),
       },
       {
-        path: 'admin/payments',
+        path: "admin/payments",
         element: (
           <AdminRoute>
             <PlatformPayments />

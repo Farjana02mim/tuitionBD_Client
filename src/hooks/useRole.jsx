@@ -13,8 +13,8 @@ export const useRole = () => {
   } = useQuery({
     queryKey: ['userRole', user?.email],
     enabled: !loading && !!user?.email,
-    retry: 1, // অপ্রয়োজনীয় এরর স্প্যাম বন্ধ করবে
-    staleTime: 1000 * 60 * 5, // ৫ মিনিট ক্যাশ ধরে রাখবে
+    retry: 1, 
+    staleTime: 1000 * 60 * 5, 
     queryFn: async () => {
       if (!user?.email) return 'student';
       try {

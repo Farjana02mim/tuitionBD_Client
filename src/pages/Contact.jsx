@@ -1,168 +1,142 @@
-import { useState } from 'react';
-import Swal from 'sweetalert2';
-import { Mail, Phone, MapPin, Send, MessageSquare, HelpCircle } from 'lucide-react';
+import { useState } from "react";
+import axios from "axios";
+import Swal from "sweetalert2";
+import { Mail, Phone, MapPin, Send, HelpCircle } from "lucide-react";
+
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+
+// Apnar ashol tottho din. Faka rakhle oi item dekhabe na.
+const CHANNELS = [
+  { icon: Mail, label: "Email Support", value: "support@tuitiondesk.com" },
+  { icon: Phone, label: "Phone", value: "" },
+  { icon: MapPin, label: "Address", value: "" },
+];
+
+const FAQS = [
+  {
+    q: "Who can see my tuition post?",
+    a: "Tutors can see it after an admin approves it.",
+  },
+  {
+    q: "When is payment charged?",
+    a: "You pay through Stripe only when you hire an applicant.",
+  },
+];
+
+const EMPTY = { name: "", email: "", subject: "", message: "" };
+
+const Field = ({ id, label, textarea, ...props }) => {
+  const Tag = textarea ? "textarea" : "input";
+  return (
+    <div className="flex flex-col gap-2">
+      <label htmlFor={id} className="text-xs font-bold">
+        {label}
+      </label>
+      <Tag
+        id={id}
+        required
+        className={`${textarea ? "textarea rounded-2xl" : "input input-sm rounded-xl"} w-full text-xs`}
+        {...props}
+      />
+    </div>
+  );
+};
 
 export const Contact = () => {
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [subject, setSubject] = useState('');
-  const [message, setMessage] = useState('');
+  const [form, setForm] = useState(EMPTY);
   const [isSending, setIsSending] = useState(false);
 
-  const handleSubmit = (e) => {
+  const bind = (id) => ({
+    id,
+    value: form[id],
+    onChange: (e) => setForm((prev) => ({ ...prev, [id]: e.target.value })),
+  });
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setIsSending(true);
-
-    setTimeout(() => {
-      setIsSending(false);
+    try {
+      await axios.post(`${API_URL}/contact`, form);
+      setForm(EMPTY);
       Swal.fire({
-        icon: 'success',
-        title: 'Message Received!',
-        text: 'Thank you for reaching out. Our support team will get back to you within 24 hours.',
+        icon: "success",
+        title: "Message Received!",
+        text: "Thank you for reaching out.",
       });
-      setName('');
-      setEmail('');
-      setSubject('');
-      setMessage('');
-    }, 600);
+    } catch (error) {
+      Swal.fire({
+        icon: "error",
+        title: "Message not sent",
+        text: error.response?.data?.message || error.message,
+      });
+    } finally {
+      setIsSending(false);
+    }
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 md:px-8 py-12 space-y-16">
-      {/* Header */}
+    <div className="max-w-7xl mx-auto px-4 md:px-8 py-12 space-y-12">
       <div className="text-center space-y-3 max-w-2xl mx-auto">
-        <div className="badge badge-primary badge-outline text-xs font-bold uppercase">
-          Support & Inquiries
-        </div>
         <h1 className="text-3xl sm:text-4xl font-black text-base-content tracking-tight">
           Get in Touch with Our Team
         </h1>
-        <p className="text-xs text-base-content/60">
-          Have questions about tuition posting, tutor verification, or Stripe payments? We're here to help.
+        <p className="text-sm text-base-content/60">
+          Questions about tuition posts, tutor applications or payments? Send us
+          a message.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Contact Info & Help Cards */}
         <div className="lg:col-span-5 space-y-6">
           <div className="card bg-base-100 border border-base-200 p-6 rounded-3xl space-y-4 shadow-sm">
-            <h3 className="font-bold text-base text-base-content">Contact Channels</h3>
-            
-            <div className="space-y-4 text-xs">
-              <div className="flex items-start gap-3 p-3 bg-base-200/40 rounded-2xl">
-                <Mail className="w-5 h-5 text-primary shrink-0 mt-0.5" />
+            <h2 className="font-bold text-base">Contact Channels</h2>
+            {CHANNELS.filter((c) => c.value).map(({ icon: Icon, label, value }) => (
+              <div key={label} className="flex items-start gap-3 p-3 bg-base-200/40 rounded-2xl text-xs">
+                <Icon className="w-5 h-5 text-primary shrink-0" />
                 <div>
-                  <span className="font-bold text-base-content block">Email Support</span>
-                  <span className="text-base-content/70">support@tuitiondesk.com</span>
+                  <span className="font-bold block">{label}</span>
+                  <span className="text-base-content/70">{value}</span>
                 </div>
               </div>
-
-              <div className="flex items-start gap-3 p-3 bg-base-200/40 rounded-2xl">
-                <Phone className="w-5 h-5 text-secondary shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-base-content block">Telephone Help Desk</span>
-                  <span className="text-base-content/70">+1 (800) 555-0199 (Mon - Fri)</span>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 p-3 bg-base-200/40 rounded-2xl">
-                <MapPin className="w-5 h-5 text-accent shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-bold text-base-content block">Headquarters</span>
-                  <span className="text-base-content/70">500 Howard Street, San Francisco, CA 94105</span>
-                </div>
-              </div>
-            </div>
+            ))}
           </div>
 
-          {/* Quick FAQ summary */}
           <div className="card bg-base-100 border border-base-200 p-6 rounded-3xl space-y-3 shadow-sm">
-            <div className="flex items-center gap-2 font-bold text-sm text-base-content">
+            <h2 className="flex items-center gap-2 font-bold text-sm">
               <HelpCircle className="w-4 h-4 text-primary" />
-              <span>Frequently Asked Questions</span>
-            </div>
-            <div className="text-xs text-base-content/70 space-y-2">
-              <p><strong className="text-base-content">How are tutors verified?</strong> Tutors must upload educational transcripts and pass manual screening.</p>
-              <p><strong className="text-base-content">When is payment charged?</strong> Payment occurs through Stripe only after a student accepts an applicant.</p>
-            </div>
+              Frequently Asked Questions
+            </h2>
+            {FAQS.map(({ q, a }) => (
+              <p key={q} className="text-xs text-base-content/70">
+                <strong className="text-base-content">{q}</strong> {a}
+              </p>
+            ))}
           </div>
         </div>
 
-        {/* Contact Form */}
         <div className="lg:col-span-7">
           <div className="card bg-base-100 border border-base-200 p-8 rounded-3xl shadow-sm space-y-6">
-            <h3 className="font-bold text-lg text-base-content">Send Us a Direct Message</h3>
+            <h2 className="font-bold text-lg">Send Us a Direct Message</h2>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="form-control">
-                  <label className="label">
-                    <span className="label-text font-bold text-xs">Your Name *</span>
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Jane Doe"
-                    className="input input-bordered input-sm rounded-xl text-xs"
-                  />
-                </div>
-
-                <div className="form-control">
-                  <label className="label">
-                    <span className="label-text font-bold text-xs">Your Email *</span>
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="jane@example.com"
-                    className="input input-bordered input-sm rounded-xl text-xs"
-                  />
-                </div>
+                <Field {...bind("name")} label="Your Name *" placeholder="Your name" maxLength={100} />
+                <Field {...bind("email")} label="Your Email *" type="email" placeholder="you@example.com" maxLength={150} />
               </div>
-
-              <div className="form-control">
-                <label className="label">
-                  <span className="label-text font-bold text-xs">Subject *</span>
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder="e.g. Question regarding tutor application approval"
-                  className="input input-bordered input-sm rounded-xl text-xs"
-                />
-              </div>
-
-              <div className="form-control">
-                <label className="label">
-                  <span className="label-text font-bold text-xs">Message / Details *</span>
-                </label>
-                <textarea
-                  rows={5}
-                  required
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  placeholder="Type your message here..."
-                  className="textarea textarea-bordered text-xs rounded-2xl"
-                ></textarea>
-              </div>
+              <Field {...bind("subject")} label="Subject *" placeholder="e.g. Question about my application" maxLength={150} />
+              <Field {...bind("message")} label="Message / Details *" textarea rows={5} placeholder="Type your message here..." maxLength={2000} />
 
               <button
                 type="submit"
                 disabled={isSending}
-                className="btn btn-primary btn-sm rounded-xl font-bold gap-2 text-xs shadow-sm"
+                className="btn btn-primary btn-sm rounded-xl font-bold gap-2 text-xs"
               >
                 {isSending ? (
-                  <span className="loading loading-spinner loading-xs"></span>
+                  <span className="loading loading-spinner loading-xs" />
                 ) : (
                   <Send className="w-4 h-4" />
                 )}
-                <span>Send Message</span>
+                Send Message
               </button>
             </form>
           </div>

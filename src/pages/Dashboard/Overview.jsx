@@ -1,8 +1,8 @@
-import { useAuth } from '../../hooks/useAuth';
-import { useRole } from '../../hooks/useRole';
-import { useQuery } from '@tanstack/react-query';
-import { useAxiosSecure } from '../../hooks/useAxiosSecure';
-import { Link } from 'react-router-dom';
+import { useAuth } from "../../hooks/useAuth";
+import { useRole } from "../../hooks/useRole";
+import { useQuery } from "@tanstack/react-query";
+import { useAxiosSecure } from "../../hooks/useAxiosSecure";
+import { Link } from "react-router-dom";
 import {
   Users,
   BookOpen,
@@ -10,191 +10,124 @@ import {
   DollarSign,
   PlusCircle,
   Search,
-  Sparkles,
   ArrowRight,
-} from 'lucide-react';
-import { LoadingSpinner } from '../../components/Shared/LoadingSpinner';
+} from "lucide-react";
+import { LoadingSpinner } from "../../components/Shared/LoadingSpinner";
+
+const INTRO = {
+  admin: "Manage users, review tuition posts and check platform payments.",
+  tutor: "Track your applications, ongoing tuitions and earnings.",
+  student: "Post tuitions, review applicants and hire a tutor.",
+};
+
+const ACTIONS = {
+  student: [
+    { to: "/dashboard/student/post-tuition", icon: PlusCircle, title: "Post a Tuition", text: "Add subject, class, budget and location." },
+    { to: "/dashboard/student/my-tuitions", icon: FileText, title: "My Tuitions & Applicants", text: "Review applications and hire." },
+  ],
+  tutor: [
+    { to: "/dashboard/tutor/my-applications", icon: FileText, title: "My Applications", text: "See the status of your applications." },
+  ],
+  admin: [
+    { to: "/dashboard/admin/users", icon: Users, title: "Manage Users", text: "Change roles or remove accounts." },
+    { to: "/dashboard/admin/tuitions", icon: BookOpen, title: "Manage Tuitions", text: "Approve or reject posts." },
+  ],
+};
+
+const EXPLORE = { to: "/tuitions", icon: Search, title: "Explore Tuition Board", text: "Browse all approved tuitions." };
+
+const money = (n) => (n === undefined ? "–" : `$${n.toLocaleString()}`);
+
+const StatCard = ({ label, value, note, icon: Icon, to }) => {
+  const Tag = to ? Link : "div";
+  return (
+    <Tag to={to} className="card bg-base-100 border border-base-200 p-5 rounded-2xl shadow-sm">
+      <div className="flex items-center justify-between">
+        <span className="text-xs font-bold text-base-content/60">{label}</span>
+        <Icon className="w-5 h-5 text-primary" />
+      </div>
+      <div className="text-2xl font-black mt-2">{value ?? "–"}</div>
+      <div className="text-[11px] text-base-content/50 mt-1">{note}</div>
+    </Tag>
+  );
+};
 
 export const Overview = () => {
   const { user } = useAuth();
   const [role, isRoleLoading] = useRole();
   const axiosSecure = useAxiosSecure();
 
-  const { data: adminStats, isLoading: isAdminStatsLoading } = useQuery({
-    queryKey: ['adminStats'],
-    enabled: role === 'admin',
-    queryFn: async () => {
-      const res = await axiosSecure.get('/admin/stats');
-      return res.data?.stats;
-    },
-  });
+  const useData = (url, forRole) =>
+    useQuery({
+      queryKey: ["overview", url, user?.email],
+      enabled: role === forRole,
+      queryFn: async () => (await axiosSecure.get(url)).data,
+    });
 
-  const { data: tutorEarnings, isLoading: isTutorLoading } = useQuery({
-    queryKey: ['tutorEarnings'],
-    enabled: role === 'tutor',
-    queryFn: async () => {
-      const res = await axiosSecure.get('/my-earnings');
-      return res.data;
-    },
-  });
+  const admin = useData("/admin/stats", "admin");
+  const earnings = useData("/my-earnings", "tutor");
+  const applications = useData("/my-applications", "tutor");
+  const ongoing = useData("/my-ongoing-tuitions", "tutor");
 
-  if (isRoleLoading || (role === 'admin' && isAdminStatsLoading) || (role === 'tutor' && isTutorLoading)) {
-    return <LoadingSpinner text="Loading dashboard metrics..." />;
+  if (isRoleLoading || [admin, earnings, applications, ongoing].some((q) => q.isLoading)) {
+    return <LoadingSpinner text="Loading dashboard..." />;
+  }
+
+  let stats = [];
+  const s = admin.data?.stats;
+
+  if (role === "admin" && s) {
+    stats = [
+      { label: "Total Users", value: s.totalUsers, note: `${s.totalStudents} students, ${s.totalTutors} tutors`, icon: Users },
+      { label: "Total Tuitions", value: s.totalTuitions, note: `${s.pendingTuitions} pending`, icon: BookOpen },
+      { label: "Applications", value: s.totalApplications, note: `${s.approvedApplications} hired`, icon: FileText },
+      { label: "Platform Volume", value: money(s.totalRevenue), note: `${s.totalPayments} payments`, icon: DollarSign },
+    ];
+  }
+
+  if (role === "tutor") {
+    const payments = earnings.data?.data;
+    const total = payments?.reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
+    const apps = applications.data?.data;
+
+    stats = [
+      { label: "Total Earnings", value: money(total), note: payments ? `${payments.length} payments` : "", icon: DollarSign },
+      { label: "Applications", value: apps?.length, note: apps ? `${apps.filter((a) => a.status === "pending").length} pending` : "", icon: FileText, to: "/dashboard/tutor/my-applications" },
+      { label: "Ongoing Tuitions", value: ongoing.data?.data?.filter((t) => t.status === "assigned").length, note: "View details", icon: BookOpen, to: "/dashboard/tutor/ongoing" },
+    ];
   }
 
   return (
     <div className="space-y-8">
-      {/* Welcome Banner */}
-      <div className="card bg-gradient-to-r from-primary/15 via-base-100 to-base-100 border border-primary/20 p-6 md:p-8 rounded-3xl space-y-4">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-bold uppercase">
-          <Sparkles className="w-3.5 h-3.5" />
-          <span>{role} Dashboard</span>
-        </div>
-        <h1 className="text-2xl md:text-3xl font-black text-base-content">
-          Welcome back, {user?.displayName || 'User'}!
+      <div className="card bg-gradient-to-r from-primary/15 to-base-100 border border-primary/20 p-6 md:p-8 rounded-3xl space-y-3">
+        {role && <span className="badge badge-primary uppercase text-xs font-bold">{role}</span>}
+        <h1 className="text-2xl md:text-3xl font-black">
+          Welcome back, {user?.displayName || "User"}!
         </h1>
-        <p className="text-sm text-base-content/70 max-w-xl">
-          {role === 'admin' && 'Manage registered users, moderate tuition posts, and review platform payments.'}
-          {role === 'tutor' && 'Track your submitted applications, active ongoing tuitions, and earnings.'}
-          {role === 'student' && 'Post tuition requirements, review tutor applications, and hire certified teachers.'}
-        </p>
+        <p className="text-sm text-base-content/70">{INTRO[role]}</p>
       </div>
 
-      {/* Admin Specific Stat Cards */}
-      {role === 'admin' && adminStats && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="card bg-base-100 border border-base-200 p-5 rounded-2xl shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-base-content/60">Total Users</span>
-              <Users className="w-5 h-5 text-primary" />
-            </div>
-            <div className="text-2xl font-black text-base-content mt-2">{adminStats.totalUsers || 0}</div>
-            <div className="text-[11px] text-base-content/50 mt-1">
-              {adminStats.totalStudents || 0} Students • {adminStats.totalTutors || 0} Tutors
-            </div>
-          </div>
-
-          <div className="card bg-base-100 border border-base-200 p-5 rounded-2xl shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-base-content/60">Total Tuitions</span>
-              <BookOpen className="w-5 h-5 text-secondary" />
-            </div>
-            <div className="text-2xl font-black text-base-content mt-2">{adminStats.totalTuitions || 0}</div>
-            <div className="text-[11px] text-base-content/50 mt-1">
-              {adminStats.pendingTuitions || 0} Pending Moderation
-            </div>
-          </div>
-
-          <div className="card bg-base-100 border border-base-200 p-5 rounded-2xl shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-base-content/60">Applications</span>
-              <FileText className="w-5 h-5 text-accent" />
-            </div>
-            <div className="text-2xl font-black text-base-content mt-2">{adminStats.totalApplications || 0}</div>
-            <div className="text-[11px] text-base-content/50 mt-1">
-              {adminStats.approvedApplications || 0} Hired / Approved
-            </div>
-          </div>
-
-          <div className="card bg-base-100 border border-base-200 p-5 rounded-2xl shadow-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-base-content/60">Platform Volume</span>
-              <DollarSign className="w-5 h-5 text-success" />
-            </div>
-            <div className="text-2xl font-black text-primary mt-2">
-              ${adminStats.totalPlatformEarnings?.toLocaleString() || 0}
-            </div>
-            <div className="text-[11px] text-base-content/50 mt-1">
-              {adminStats.totalSuccessfulPayments || 0} Processed Payments
-            </div>
-          </div>
+      {stats.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          {stats.map((stat) => (
+            <StatCard key={stat.label} {...stat} />
+          ))}
         </div>
       )}
 
-      {/* Tutor Stat Cards */}
-      {role === 'tutor' && tutorEarnings && (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="card bg-base-100 border border-base-200 p-5 rounded-2xl shadow-sm">
-            <span className="text-xs font-bold text-base-content/60">Total Earnings</span>
-            <div className="text-2xl font-black text-primary mt-2">
-              ${tutorEarnings.totalEarnings?.toLocaleString() || 0}
-            </div>
-            <div className="text-[11px] text-base-content/50 mt-1">
-              {tutorEarnings.totalTuitionsCompleted || 0} Confirmed Hires
-            </div>
-          </div>
-
-          <div className="card bg-base-100 border border-base-200 p-5 rounded-2xl shadow-sm">
-            <span className="text-xs font-bold text-base-content/60">Pending Applications</span>
-            <div className="text-2xl font-black text-base-content mt-2">Active</div>
-            <Link to="/dashboard/tutor/my-applications" className="text-xs text-primary font-bold mt-2 hover:underline">
-              View Submitted Applications →
-            </Link>
-          </div>
-
-          <div className="card bg-base-100 border border-base-200 p-5 rounded-2xl shadow-sm">
-            <span className="text-xs font-bold text-base-content/60">Active Students</span>
-            <div className="text-2xl font-black text-base-content mt-2">Ongoing</div>
-            <Link to="/dashboard/tutor/ongoing" className="text-xs text-primary font-bold mt-2 hover:underline">
-              View Ongoing Tuitions →
-            </Link>
-          </div>
-        </div>
-      )}
-
-      {/* Quick Action Shortcuts */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {role === 'student' && (
-          <>
-            <Link
-              to="/dashboard/student/post-tuition"
-              className="card bg-base-100 border border-base-200 p-6 rounded-2xl hover:border-primary transition-all group"
-            >
-              <div className="flex items-center justify-between">
-                <div className="p-3 bg-primary/10 text-primary rounded-xl group-hover:bg-primary group-hover:text-primary-content transition-colors">
-                  <PlusCircle className="w-6 h-6" />
-                </div>
-                <ArrowRight className="w-5 h-5 text-base-content/40 group-hover:text-primary group-hover:translate-x-1 transition-all" />
+        {[...(ACTIONS[role] || []), EXPLORE].map(({ to, icon: Icon, title, text }) => (
+          <Link key={to} to={to} className="card bg-base-100 border border-base-200 p-6 rounded-2xl hover:border-primary group">
+            <div className="flex items-center justify-between">
+              <div className="p-3 bg-primary/10 text-primary rounded-xl">
+                <Icon className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-base text-base-content mt-4">Post a Tuition Requirement</h3>
-              <p className="text-xs text-base-content/60 mt-1">
-                Looking for a teacher? Submit your subject, grade, budget, and location.
-              </p>
-            </Link>
-
-            <Link
-              to="/dashboard/student/my-tuitions"
-              className="card bg-base-100 border border-base-200 p-6 rounded-2xl hover:border-primary transition-all group"
-            >
-              <div className="flex items-center justify-between">
-                <div className="p-3 bg-secondary/10 text-secondary rounded-xl group-hover:bg-secondary group-hover:text-secondary-content transition-colors">
-                  <FileText className="w-6 h-6" />
-                </div>
-                <ArrowRight className="w-5 h-5 text-base-content/40 group-hover:text-secondary group-hover:translate-x-1 transition-all" />
-              </div>
-              <h3 className="font-bold text-base text-base-content mt-4">Manage My Tuitions & Applicants</h3>
-              <p className="text-xs text-base-content/60 mt-1">
-                Review applications received, reject applicants, or accept and hire.
-              </p>
-            </Link>
-          </>
-        )}
-
-        <Link
-          to="/tuitions"
-          className="card bg-base-100 border border-base-200 p-6 rounded-2xl hover:border-primary transition-all group"
-        >
-          <div className="flex items-center justify-between">
-            <div className="p-3 bg-accent/10 text-accent rounded-xl group-hover:bg-accent group-hover:text-accent-content transition-colors">
-              <Search className="w-6 h-6" />
+              <ArrowRight className="w-5 h-5 text-base-content/40 group-hover:text-primary" />
             </div>
-            <ArrowRight className="w-5 h-5 text-base-content/40 group-hover:text-accent group-hover:translate-x-1 transition-all" />
-          </div>
-          <h3 className="font-bold text-base text-base-content mt-4">Explore Tuition Board</h3>
-          <p className="text-xs text-base-content/60 mt-1">
-            Browse all live approved tuitions across subjects and regions.
-          </p>
-        </Link>
+            <h3 className="font-bold text-base mt-4">{title}</h3>
+            <p className="text-xs text-base-content/60 mt-1">{text}</p>
+          </Link>
+        ))}
       </div>
     </div>
   );

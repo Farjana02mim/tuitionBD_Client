@@ -1,12 +1,9 @@
 import axios from "axios";
 import { auth } from "../firebase/firebase.config";
 
-// সরাসরি এক্সিওস ইন্সট্যান্স তৈরি
 const axiosSecure = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000",
 });
-
-// ইন্টারসেপ্টর সরাসরি ইন্সট্যান্সে রেজিস্টার করা (যাতে কোনো পেজে টোকেন মিস না হয়)
 axiosSecure.interceptors.request.use(
   async (config) => {
     try {
@@ -25,7 +22,6 @@ axiosSecure.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// রেসপন্স ইন্টারসেপ্টর: 401 বা 403 এরর লগ করা
 axiosSecure.interceptors.response.use(
   (response) => response,
   async (error) => {

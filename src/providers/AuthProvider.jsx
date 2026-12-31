@@ -12,14 +12,12 @@ import {
 } from '../firebase/firebase.config';
 import { AuthContext } from './AuthContext';
 
-// ডিফল্ট ব্যাকএন্ড পোর্ট 5000
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Helper: MongoDB ব্যাকএন্ডে ইউজার সিঙ্ক করা (রোল ও photoURL সুরক্ষিত থাকবে)
   const saveUserToDatabase = async (firebaseUser, customRole = null, customPhone = '', customPhoto = '') => {
     if (!firebaseUser?.email) return null;
     try {
@@ -31,7 +29,6 @@ export const AuthProvider = ({ children }) => {
         phone: customPhone || '',
       };
 
-      // শুধুমাত্র রেজিস্ট্রেশনের সময় রোল পাঠানো হবে
       if (customRole) {
         payload.role = customRole;
       }
@@ -48,7 +45,6 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // ১. Email/Password রেজিস্ট্রেশন (নাম, রোল, ফোন এবং Photo URL সহ)
   const createUser = async (email, password, displayName = '', role = 'student', phone = '', photoURL = '') => {
     setLoading(true);
     try {
@@ -62,7 +58,6 @@ export const AuthProvider = ({ children }) => {
         });
       }
 
-      // MongoDB ব্যাকএন্ডে নাম, রোল, ফোন ও ছবি সহ সেভ করা
       await saveUserToDatabase(result.user, role, phone, photoURL);
       return result;
     } finally {
@@ -70,13 +65,11 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // ২. Email/Password লগইন
   const signIn = (email, password) => {
     setLoading(true);
     return signInWithEmailAndPassword(auth, email, password);
   };
 
-  // ৩. Google Sign In
   const signInWithGoogle = async () => {
     setLoading(true);
     try {
@@ -88,36 +81,30 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
-  // ৪. প্রোফাইল আপডেট
   const updateUserProfile = async (name, photo) => {
     if (!auth.currentUser) return;
     await updateProfile(auth.currentUser, {
       displayName: name,
       photoURL: photo,
     });
-    // প্রোফাইল আপডেটের সাথে সাথে MongoDB-তেও আপডেট সিঙ্ক হবে
     await saveUserToDatabase(auth.currentUser, null, '', photo);
   };
 
-  // ৫. লগআউট
   const logOut = () => {
     setLoading(true);
     return signOut(auth);
   };
 
-  // ৬. Firebase ID Token নেওয়া
   const getToken = async (forceRefresh = false) => {
     if (!auth.currentUser) return null;
     return await auth.currentUser.getIdToken(forceRefresh);
   };
 
-  // ৭. Auth State পরিবর্তন ট্র্যাকিং
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       setUser(currentUser);
 
       if (currentUser?.email) {
-        // রোল ওভাররাইট না করে বর্তমান ডাটা সিঙ্ক হবে
         await saveUserToDatabase(currentUser, null);
       }
 
