@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   User,
   Bookmark,
+  MessageSquare,
   LogOut,
   Menu as MenuIcon,
   X,
@@ -105,6 +106,11 @@ export const Sidebar = () => {
 
         {/* Footer links */}
         <div className="pt-4 border-t border-base-200 space-y-1.5" onClick={closeSidebar}>
+          <NavLink to="/dashboard/messages" className={linkClass}>
+            <MessageSquare className="w-4 h-4" />
+            <span>Messages</span>
+          </NavLink>
+
           <NavLink to="/dashboard/saved" className={linkClass}>
             <Bookmark className="w-4 h-4" />
             <span>Saved</span>
