@@ -7,13 +7,22 @@ import { useAuth } from "../hooks/useAuth";
 import { useRole } from "../hooks/useRole";
 import { useAxiosSecure } from "../hooks/useAxiosSecure";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL =
+  import.meta.env.VITE_API_URL || "https://tuition-bd-server-xi.vercel.app";
 
 const Stars = ({ value, onPick }) => (
   <div className="flex gap-1">
     {[1, 2, 3, 4, 5].map((n) => (
-      <button key={n} type="button" disabled={!onPick} onClick={() => onPick(n)} aria-label={`${n} star`}>
-        <Star className={`w-4 h-4 text-amber-500 ${n <= Math.round(value) ? "fill-amber-500" : ""}`} />
+      <button
+        key={n}
+        type="button"
+        disabled={!onPick}
+        onClick={() => onPick(n)}
+        aria-label={`${n} star`}
+      >
+        <Star
+          className={`w-4 h-4 text-amber-500 ${n <= Math.round(value) ? "fill-amber-500" : ""}`}
+        />
       </button>
     ))}
   </div>
@@ -30,16 +39,23 @@ export const TutorReviews = ({ tutorId }) => {
 
   const { data } = useQuery({
     queryKey,
-    queryFn: async () => (await axios.get(`${API_URL}/tutors/${tutorId}/reviews`)).data,
+    queryFn: async () =>
+      (await axios.get(`${API_URL}/tutors/${tutorId}/reviews`)).data,
   });
 
   const save = useMutation({
-    mutationFn: () => axiosSecure.post(`/tutors/${tutorId}/reviews`, { rating, comment }),
+    mutationFn: () =>
+      axiosSecure.post(`/tutors/${tutorId}/reviews`, { rating, comment }),
     onSuccess: () => {
       setComment("");
       queryClient.invalidateQueries({ queryKey });
     },
-    onError: (e) => Swal.fire("Review not saved", e.response?.data?.message || e.message, "error"),
+    onError: (e) =>
+      Swal.fire(
+        "Review not saved",
+        e.response?.data?.message || e.message,
+        "error",
+      ),
   });
 
   return (
@@ -49,7 +65,9 @@ export const TutorReviews = ({ tutorId }) => {
         {data?.count > 0 && (
           <>
             <Stars value={data.average} />
-            <span className="text-xs">{data.average.toFixed(1)} ({data.count})</span>
+            <span className="text-xs">
+              {data.average.toFixed(1)} ({data.count})
+            </span>
           </>
         )}
       </div>
@@ -64,13 +82,20 @@ export const TutorReviews = ({ tutorId }) => {
             placeholder="Share your experience"
             className="textarea w-full text-xs rounded-2xl"
           />
-          <button type="button" onClick={() => save.mutate()} disabled={save.isPending} className="btn btn-primary btn-sm">
+          <button
+            type="button"
+            onClick={() => save.mutate()}
+            disabled={save.isPending}
+            className="btn btn-primary btn-sm"
+          >
             Submit Review
           </button>
         </div>
       )}
 
-      {data?.count === 0 && <p className="text-xs text-base-content/60">No reviews yet.</p>}
+      {data?.count === 0 && (
+        <p className="text-xs text-base-content/60">No reviews yet.</p>
+      )}
       {data?.data.map((r) => (
         <div key={r._id} className="bg-base-200/40 rounded-2xl p-4 space-y-1">
           <Stars value={r.rating} />

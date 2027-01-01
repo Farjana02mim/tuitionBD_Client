@@ -18,7 +18,8 @@ import { LoadingSpinner } from "../components/Shared/LoadingSpinner";
 import { TutorReviews } from "../components/TutorReviews";
 import { BookmarkButton } from "../components/BookmarkButton";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL =
+  import.meta.env.VITE_API_URL || "https://tuition-bd-server-xi.vercel.app";
 
 const InfoCard = ({ icon: Icon, label, value }) => (
   <div className="flex items-start gap-3 bg-base-200/40 p-4 rounded-2xl border border-base-200">

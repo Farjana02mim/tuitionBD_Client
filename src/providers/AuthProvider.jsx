@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import axios from 'axios';
+import { useState, useEffect } from "react";
+import axios from "axios";
 import {
   auth,
   googleProvider,
@@ -9,24 +9,30 @@ import {
   updateProfile,
   signOut,
   onAuthStateChanged,
-} from '../firebase/firebase.config';
-import { AuthContext } from './AuthContext';
+} from "../firebase/firebase.config";
+import { AuthContext } from "./AuthContext";
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_URL =
+  import.meta.env.VITE_API_URL || "https://tuition-bd-server-xi.vercel.app";
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  const saveUserToDatabase = async (firebaseUser, customRole = null, customPhone = '', customPhoto = '') => {
+  const saveUserToDatabase = async (
+    firebaseUser,
+    customRole = null,
+    customPhone = "",
+    customPhoto = "",
+  ) => {
     if (!firebaseUser?.email) return null;
     try {
       const token = await firebaseUser.getIdToken();
       const payload = {
-        name: firebaseUser.displayName || 'Anonymous User',
+        name: firebaseUser.displayName || "Anonymous User",
         email: firebaseUser.email,
-        photoURL: customPhoto || firebaseUser.photoURL || '',
-        phone: customPhone || '',
+        photoURL: customPhoto || firebaseUser.photoURL || "",
+        phone: customPhone || "",
       };
 
       if (customRole) {
@@ -40,21 +46,35 @@ export const AuthProvider = ({ children }) => {
       });
       return response.data;
     } catch (error) {
-      console.warn('MongoDB user sync notice:', error.response?.data?.message || error.message);
+      console.warn(
+        "MongoDB user sync notice:",
+        error.response?.data?.message || error.message,
+      );
       return null;
     }
   };
 
-  const createUser = async (email, password, displayName = '', role = 'student', phone = '', photoURL = '') => {
+  const createUser = async (
+    email,
+    password,
+    displayName = "",
+    role = "student",
+    phone = "",
+    photoURL = "",
+  ) => {
     setLoading(true);
     try {
-      const result = await createUserWithEmailAndPassword(auth, email, password);
-      
+      const result = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password,
+      );
+
       // Firebase প্রোফাইলে নাম ও ছবি সেট করা
       if (displayName || photoURL) {
         await updateProfile(result.user, {
           displayName: displayName || result.user.displayName,
-          photoURL: photoURL || '',
+          photoURL: photoURL || "",
         });
       }
 
@@ -87,7 +107,7 @@ export const AuthProvider = ({ children }) => {
       displayName: name,
       photoURL: photo,
     });
-    await saveUserToDatabase(auth.currentUser, null, '', photo);
+    await saveUserToDatabase(auth.currentUser, null, "", photo);
   };
 
   const logOut = () => {
@@ -129,9 +149,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={authInfo}>
-      {children}
-    </AuthContext.Provider>
+    <AuthContext.Provider value={authInfo}>{children}</AuthContext.Provider>
   );
 };
 

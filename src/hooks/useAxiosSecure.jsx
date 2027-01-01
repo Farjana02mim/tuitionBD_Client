@@ -2,7 +2,8 @@ import axios from "axios";
 import { auth } from "../firebase/firebase.config";
 
 const axiosSecure = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000",
+  baseURL:
+    import.meta.env.VITE_API_URL || "https://tuition-bd-server-xi.vercel.app",
 });
 axiosSecure.interceptors.request.use(
   async (config) => {
@@ -19,7 +20,7 @@ axiosSecure.interceptors.request.use(
     }
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 axiosSecure.interceptors.response.use(
@@ -27,10 +28,13 @@ axiosSecure.interceptors.response.use(
   async (error) => {
     const status = error.response?.status;
     if (status === 401 || status === 403) {
-      console.warn(`[AxiosSecure] Unauthorized / Forbidden: ${status}`, error.response?.data);
+      console.warn(
+        `[AxiosSecure] Unauthorized / Forbidden: ${status}`,
+        error.response?.data,
+      );
     }
     return Promise.reject(error);
-  }
+  },
 );
 
 export const useAxiosSecure = () => {

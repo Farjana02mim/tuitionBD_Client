@@ -3,7 +3,8 @@ import { useQuery } from "@tanstack/react-query";
 import axios from "axios";
 import { ShieldCheck, CreditCard, Users, ArrowRight } from "lucide-react";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL =
+  import.meta.env.VITE_API_URL || "https://tuition-bd-server-xi.vercel.app";
 
 const VALUES = [
   {
@@ -26,7 +27,8 @@ const VALUES = [
 const useTotal = (path) =>
   useQuery({
     queryKey: ["total", path],
-    queryFn: async () => (await axios.get(`${API_URL}${path}?limit=1`)).data.total,
+    queryFn: async () =>
+      (await axios.get(`${API_URL}${path}?limit=1`)).data.total,
   }).data;
 
 export const About = () => {
@@ -55,12 +57,17 @@ export const About = () => {
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {VALUES.map(({ icon: Icon, title, text }) => (
-            <div key={title} className="card bg-base-100 border border-base-200 p-8 rounded-3xl space-y-4 shadow-sm">
+            <div
+              key={title}
+              className="card bg-base-100 border border-base-200 p-8 rounded-3xl space-y-4 shadow-sm"
+            >
               <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
                 <Icon className="w-6 h-6" />
               </div>
               <h3 className="font-bold text-lg">{title}</h3>
-              <p className="text-sm text-base-content/70 leading-relaxed">{text}</p>
+              <p className="text-sm text-base-content/70 leading-relaxed">
+                {text}
+              </p>
             </div>
           ))}
         </div>
@@ -70,20 +77,32 @@ export const About = () => {
         <div className="max-w-2xl mx-auto grid grid-cols-2 gap-8 text-center">
           {stats.map(({ label, value }) => (
             <div key={label} className="space-y-1">
-              <div className="text-4xl font-black text-primary">{value ?? "–"}</div>
-              <div className="text-xs text-base-content/60 font-semibold">{label}</div>
+              <div className="text-4xl font-black text-primary">
+                {value ?? "–"}
+              </div>
+              <div className="text-xs text-base-content/60 font-semibold">
+                {label}
+              </div>
             </div>
           ))}
         </div>
       </section>
 
       <section className="max-w-4xl mx-auto px-4 text-center space-y-6">
-        <h2 className="text-3xl font-black">Ready to start learning or teaching?</h2>
+        <h2 className="text-3xl font-black">
+          Ready to start learning or teaching?
+        </h2>
         <div className="flex justify-center gap-4">
-          <Link to="/register" className="btn btn-primary btn-sm rounded-xl font-bold gap-2">
+          <Link
+            to="/register"
+            className="btn btn-primary btn-sm rounded-xl font-bold gap-2"
+          >
             Create Free Account <ArrowRight className="w-3.5 h-3.5" />
           </Link>
-          <Link to="/tuitions" className="btn btn-outline btn-sm rounded-xl font-bold">
+          <Link
+            to="/tuitions"
+            className="btn btn-outline btn-sm rounded-xl font-bold"
+          >
             Browse Tuitions
           </Link>
         </div>

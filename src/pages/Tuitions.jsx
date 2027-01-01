@@ -19,7 +19,8 @@ import {
 import { LoadingSpinner } from "../components/Shared/LoadingSpinner";
 import { safeDateString } from "../utils/formatters";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL =
+  import.meta.env.VITE_API_URL || "https://tuition-bd-server-xi.vercel.app";
 
 const SUBJECT_OPTIONS = [
   "All Subjects",

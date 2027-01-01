@@ -3,7 +3,8 @@ import axios from "axios";
 import Swal from "sweetalert2";
 import { Mail, Phone, MapPin, Send, HelpCircle } from "lucide-react";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL =
+  import.meta.env.VITE_API_URL || "https://tuition-bd-server-xi.vercel.app";
 
 // Apnar ashol tottho din. Faka rakhle oi item dekhabe na.
 const CHANNELS = [
@@ -90,15 +91,20 @@ export const Contact = () => {
         <div className="lg:col-span-5 space-y-6">
           <div className="card bg-base-100 border border-base-200 p-6 rounded-3xl space-y-4 shadow-sm">
             <h2 className="font-bold text-base">Contact Channels</h2>
-            {CHANNELS.filter((c) => c.value).map(({ icon: Icon, label, value }) => (
-              <div key={label} className="flex items-start gap-3 p-3 bg-base-200/40 rounded-2xl text-xs">
-                <Icon className="w-5 h-5 text-primary shrink-0" />
-                <div>
-                  <span className="font-bold block">{label}</span>
-                  <span className="text-base-content/70">{value}</span>
+            {CHANNELS.filter((c) => c.value).map(
+              ({ icon: Icon, label, value }) => (
+                <div
+                  key={label}
+                  className="flex items-start gap-3 p-3 bg-base-200/40 rounded-2xl text-xs"
+                >
+                  <Icon className="w-5 h-5 text-primary shrink-0" />
+                  <div>
+                    <span className="font-bold block">{label}</span>
+                    <span className="text-base-content/70">{value}</span>
+                  </div>
                 </div>
-              </div>
-            ))}
+              ),
+            )}
           </div>
 
           <div className="card bg-base-100 border border-base-200 p-6 rounded-3xl space-y-3 shadow-sm">
@@ -120,11 +126,34 @@ export const Contact = () => {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field {...bind("name")} label="Your Name *" placeholder="Your name" maxLength={100} />
-                <Field {...bind("email")} label="Your Email *" type="email" placeholder="you@example.com" maxLength={150} />
+                <Field
+                  {...bind("name")}
+                  label="Your Name *"
+                  placeholder="Your name"
+                  maxLength={100}
+                />
+                <Field
+                  {...bind("email")}
+                  label="Your Email *"
+                  type="email"
+                  placeholder="you@example.com"
+                  maxLength={150}
+                />
               </div>
-              <Field {...bind("subject")} label="Subject *" placeholder="e.g. Question about my application" maxLength={150} />
-              <Field {...bind("message")} label="Message / Details *" textarea rows={5} placeholder="Type your message here..." maxLength={2000} />
+              <Field
+                {...bind("subject")}
+                label="Subject *"
+                placeholder="e.g. Question about my application"
+                maxLength={150}
+              />
+              <Field
+                {...bind("message")}
+                label="Message / Details *"
+                textarea
+                rows={5}
+                placeholder="Type your message here..."
+                maxLength={2000}
+              />
 
               <button
                 type="submit"

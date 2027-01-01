@@ -14,12 +14,14 @@ import {
   Upload,
 } from "lucide-react";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
+const API_URL =
+  import.meta.env.VITE_API_URL || "https://tuition-bd-server-xi.vercel.app";
 const imageHostKey = import.meta.env.VITE_image_host;
 const imageUploadUrl = `https://api.imgbb.com/1/upload?key=${imageHostKey}`;
 
 export const Register = () => {
-  const { createUser, updateUserProfile, signInWithGoogle, setLoading } = useAuth();
+  const { createUser, updateUserProfile, signInWithGoogle, setLoading } =
+    useAuth();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [imageFile, setImageFile] = useState(null);
@@ -71,7 +73,14 @@ export const Register = () => {
       }
 
       // ২. Firebase Auth User তৈরি (রোল, ফোন ও ImgBB photoURL সহ)
-      const userCredential = await createUser(email, password, name, role, phone, photoURL);
+      const userCredential = await createUser(
+        email,
+        password,
+        name,
+        role,
+        phone,
+        photoURL,
+      );
       const firebaseUser = userCredential.user;
 
       // ৩. Profile নাম ও photoURL আপডেট
@@ -85,7 +94,7 @@ export const Register = () => {
         await axios.post(
           `${API_URL}/users`,
           { name, email, phone, role, photoURL },
-          { headers: { Authorization: `Bearer ${token}` } }
+          { headers: { Authorization: `Bearer ${token}` } },
         );
       } catch (dbErr) {
         console.warn("MongoDB sync notice:", dbErr.message);
@@ -157,7 +166,9 @@ export const Register = () => {
           <div className="inline-flex p-3 rounded-2xl bg-primary/10 text-primary mb-2">
             <UserPlus className="w-8 h-8" />
           </div>
-          <h2 className="text-2xl font-black text-base-content">Create an Account</h2>
+          <h2 className="text-2xl font-black text-base-content">
+            Create an Account
+          </h2>
           <p className="text-sm text-base-content/60">
             Join TuitionDesk as a student or certified tutor
           </p>
@@ -167,7 +178,9 @@ export const Register = () => {
           {/* Role Selection */}
           <div className="form-control">
             <label className="label">
-              <span className="label-text font-semibold text-xs">Select Your Role</span>
+              <span className="label-text font-semibold text-xs">
+                Select Your Role
+              </span>
             </label>
             <div className="grid grid-cols-2 gap-3">
               <button
@@ -200,7 +213,9 @@ export const Register = () => {
           {/* Full Name */}
           <div className="form-control">
             <label className="label">
-              <span className="label-text font-semibold text-xs">Full Name</span>
+              <span className="label-text font-semibold text-xs">
+                Full Name
+              </span>
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-base-content/40">
@@ -240,7 +255,9 @@ export const Register = () => {
 
             <div className="form-control">
               <label className="label">
-                <span className="label-text font-semibold text-xs">Phone Number</span>
+                <span className="label-text font-semibold text-xs">
+                  Phone Number
+                </span>
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-base-content/40">
@@ -260,13 +277,19 @@ export const Register = () => {
           {/* Profile Picture File Upload */}
           <div className="form-control">
             <label className="label">
-              <span className="label-text font-semibold text-xs">Profile Picture</span>
+              <span className="label-text font-semibold text-xs">
+                Profile Picture
+              </span>
             </label>
             <div className="flex items-center gap-4">
               {imagePreview ? (
                 <div className="avatar">
                   <div className="w-14 h-14 rounded-2xl ring-2 ring-primary ring-offset-2 overflow-hidden">
-                    <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+                    <img
+                      src={imagePreview}
+                      alt="Preview"
+                      className="w-full h-full object-cover"
+                    />
                   </div>
                 </div>
               ) : (
@@ -318,11 +341,15 @@ export const Register = () => {
             ) : (
               <UserPlus className="w-4 h-4" />
             )}
-            <span>{isSubmitting ? "Uploading & Registering..." : "Create Account"}</span>
+            <span>
+              {isSubmitting ? "Uploading & Registering..." : "Create Account"}
+            </span>
           </button>
         </form>
 
-        <div className="divider text-xs text-base-content/40 my-6">OR REGISTER WITH</div>
+        <div className="divider text-xs text-base-content/40 my-6">
+          OR REGISTER WITH
+        </div>
 
         <button
           type="button"
