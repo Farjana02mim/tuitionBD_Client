@@ -15,6 +15,8 @@ import {
   BookOpen,
 } from "lucide-react";
 import { LoadingSpinner } from "../components/Shared/LoadingSpinner";
+import { TutorReviews } from "../components/TutorReviews";
+import { BookmarkButton } from "../components/BookmarkButton";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
@@ -244,6 +246,9 @@ export const TutorProfile = () => {
             </p>
           </div>
         )}
+
+        <BookmarkButton type="tutor" itemId={tutor._id} />
+        <TutorReviews tutorId={tutor._id} />
 
         {/* Role onujayi action */}
         <ProfileActions tutor={tutor} />
