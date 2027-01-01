@@ -48,6 +48,7 @@ import { StudentRoute } from "./StudentRoute";
 import { TuitionApplications } from "../pages/Dashboard/Student/TuitionApplications";
 import { SavedItems } from "../pages/Dashboard/SavedItems";
 import { Messages } from "../pages/Dashboard/Messages";
+import { Classes } from "../pages/Dashboard/Classes";
 
 export const router = createBrowserRouter([
   {
@@ -178,6 +179,7 @@ export const router = createBrowserRouter([
       },
       { path: "saved", element: <SavedItems /> },
       { path: "messages", element: <Messages /> },
+      { path: "classes", element: <Classes /> },
 
       // Tutor Routes
       {
